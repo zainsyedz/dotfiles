@@ -1,4 +1,5 @@
 local theme_path = vim.fn.expand '~/.local/state/omarchy/current/theme/neovim.lua'
+local fallback_path = vim.fn.stdpath 'config' .. '/lua/plugins/theme-fallback.lua'
 
 local theme_plugins = {
   { 'ribru17/bamboo.nvim', lazy = true, priority = 1000 },
@@ -22,16 +23,24 @@ local theme_plugins = {
   { 'omacom-io/lumon.nvim', lazy = true, priority = 1000 },
 }
 
-local function active_theme()
-  local chunk, err = loadfile(theme_path)
+local function load_specs(path)
+  local chunk = loadfile(path)
   if not chunk then
-    vim.notify('Unable to load Omarchy theme: ' .. err, vim.log.levels.WARN)
-    return
+    return nil
   end
 
   local ok, specs = pcall(chunk)
-  if not ok or type(specs) ~= 'table' then
-    vim.notify('Omarchy theme did not return plugin specifications', vim.log.levels.WARN)
+  if ok and type(specs) == 'table' then
+    return specs
+  end
+end
+
+local function active_theme()
+  -- Omarchy writes the active theme here. A machine without Omarchy (a remote
+  -- dev box) falls back to the bundled copy so the editor still matches.
+  local specs = load_specs(theme_path) or load_specs(fallback_path)
+  if not specs then
+    vim.notify('No Omarchy theme and no bundled fallback theme', vim.log.levels.WARN)
     return
   end
 
