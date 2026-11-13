@@ -18,7 +18,25 @@ local function nav(wincmd, dir)
     return -- moved within Neovim
   end
   -- At a split edge: cross into the surrounding multiplexer.
-  if vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= "" then
+  if vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= "" then
+    -- The new app owns focus; don't let an unfocused editor move another pane.
+    local status = vim.fn.system({ "herdr-app", "status" })
+    local ok, state = pcall(vim.json.decode, status)
+    local listing = vim.fn.system({ "herdr-app", "ls" })
+    local listed, tree = pcall(vim.json.decode, listing)
+    if ok and listed then
+      for _, space in ipairs(tree.spaces or {}) do
+        for _, tab in ipairs(space.tabs or {}) do
+          for _, pane in ipairs(tab.terminals or {}) do
+            if pane.pane == state.focused_pane and pane.terminal == vim.env.HC_TERMINAL_ID then
+              vim.fn.system({ "herdr-app", "do", "pane.go", "--direction", dir })
+              return
+            end
+          end
+        end
+      end
+    end
+  elseif vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= "" then
     local herdr = vim.env.HERDR_BIN_PATH
     -- After an update HERDR_BIN_PATH can be "/usr/bin/herdr (deleted)".
     if herdr then
