@@ -3,3 +3,6 @@
 *.bck
 __pycache__/
 *.pyc
+monitors.lua
+monitors.conf
+z-lua/monitors.lua
