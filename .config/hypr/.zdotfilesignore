@@ -1,3 +1,5 @@
 .playwright-cli/
 *.bak.*
 *.bck
+__pycache__/
+*.pyc

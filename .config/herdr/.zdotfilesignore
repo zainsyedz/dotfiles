@@ -3,3 +3,5 @@
 .git/
 .plugins.lock
 session.json
+head
+session-snapshots/

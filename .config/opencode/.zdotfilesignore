@@ -1,3 +1,6 @@
 node_modules/
 opencode.json.*
 service.json
+*.bak.*
+*.bak-*
+herdr-opencode/
