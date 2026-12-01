@@ -4,11 +4,20 @@
     "name": "system"
   },
   "keybinds": {
-    "session.page.up": "ctrl+b",
-    "session.page.down": "ctrl+f"
+    "session.page.up": "pageup,ctrl+alt+b",
+    "session.page.down": "pagedown,ctrl+alt+f,ctrl+f"
   },
   "session": {
-    "permissions": "autoaccept"
+    "permissions": "autoaccept",
+    "sidebar": "hide",
+    "scrollbar": false
   },
-  "animations": true
+  "animations": true,
+  "tabs": {
+    "indicators": "numbers",
+    "mode": "auto"
+  },
+  "plugins": [
+    "./herdr-opencode"
+  ]
 }

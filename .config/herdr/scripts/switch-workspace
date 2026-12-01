@@ -24,10 +24,15 @@ resolve_herdr_bin() {
 }
 herdr_bin="$(resolve_herdr_bin)"
 
+# Note: local-server only. `herdr --machine <id> workspace focus` changes the
+# remote server's focused workspace but does not switch the open client's
+# viewed machine (no client machine-switch exists in the socket API v22),
+# so remote rows would focus in the background while the UI stays on Local.
+# Use the sidebar / prefix+w to move across machines.
 choice="$(
   "$herdr_bin" workspace list \
     | jq -r '.result.workspaces[] | select(.focused != true) | [.label, .workspace_id] | @tsv' \
-    | fzf --reverse --prompt='Workspace: ' --delimiter=$'\t' --with-nth=1
+    | fzf --reverse --prompt='Workspace (local): ' --delimiter=$'\t' --with-nth=1
 )"
 
 if [ -z "$choice" ]; then

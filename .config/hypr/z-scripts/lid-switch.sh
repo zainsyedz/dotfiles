@@ -1,23 +1,13 @@
 #!/bin/bash
+# Lid switch handler for Hyprland.
+#
+# Closing the lid with no external monitor suspends the machine. In every other
+# case the display state is left to Omarchy's clamshell helper, which knows the
+# configured internal-monitor scale and connector name (no hardcoded eDP-1 or
+# scale here, so a monitor change or an Omarchy update does not break it).
 
-# Lid switch handler for Hyprland
-# Handles laptop lid close/open events with external monitor detection
-
-# Get lid state from /proc/acpi/button/lid/LID*/state
-LID_STATE=$(cat /proc/acpi/button/lid/*/state | awk '{print $2}')
-
-# Check if external monitors are connected (anything other than eDP-1)
-EXTERNAL_MONITOR=$(hyprctl monitors -j | jq -r '.[] | select(.name != "eDP-1") | .name' | head -n 1)
-
-if [ "$LID_STATE" = "closed" ]; then
-    if [ -n "$EXTERNAL_MONITOR" ]; then
-        # External monitor connected - disable internal display
-        hyprctl keyword monitor "eDP-1,disable"
-    else
-        # No external monitor - suspend the system
-        systemctl suspend
-    fi
+if omarchy-hw-laptop-closed && ! omarchy-hw-external-monitors; then
+    systemctl suspend
 else
-    # Lid is open - re-enable internal display
-    hyprctl keyword monitor "eDP-1,preferred,0x0,1.33"
+    omarchy-hyprland-monitor-clamshell
 fi

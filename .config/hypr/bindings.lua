@@ -61,10 +61,14 @@ bind(mainMod .. " + ALT + G", "Move active window out of group", hl.dsp.window.m
 exec(mainMod .. " + SHIFT + S", "Screenshot of region", "omarchy-capture-screenshot")
 exec(mainMod .. " + SHIFT + CTRL + T", "Extract text from screenshot", "omarchy-capture-text")
 
+-- Workspace numbers are per monitor (each monitor owns a block of ten), so use
+-- Omarchy's helpers rather than global workspace ids. Using hl.dsp.focus with
+-- a bare number would jump to another monitor's block, leaving this monitor's
+-- bar showing those workspaces as separate guests.
 for i = 1, 10 do
   local key = i % 10
-  bind(mainMod .. " + " .. key, "Switch to workspace " .. i, hl.dsp.focus({ workspace = i }))
-  bind(mainMod .. " + SHIFT + " .. key, "Move window to workspace " .. i, hl.dsp.window.move({ workspace = i }))
+  bind(mainMod .. " + " .. key, "Switch to workspace " .. i, o.workspaces.focus(i))
+  bind(mainMod .. " + SHIFT + " .. key, "Move window to workspace " .. i, o.workspaces.move_window(i))
   exec(mainMod .. " + CTRL + " .. key, "Move all windows to workspace " .. i, hyprscripts .. "/moveTo.sh " .. i)
 end
 
@@ -82,6 +86,22 @@ exec("code:237", "Keyboard brightness down", "brightnessctl -d smc::kbd_backligh
 
 exec(mainMod .. " + SHIFT + CTRL + L", "Lock system", "omarchy-system-lock")
 exec(mainMod .. " + CTRL + SHIFT + I", "Launch workspace layout", "~/.config/hypr/z-scripts/workspace-layout.sh")
+
+-- Hex dictation. On Wayland the compositor owns global shortcuts (Hex's
+-- in-app hotkey only works via the GlobalShortcuts portal, which Hyprland
+-- doesn't grant). The wrapper adds the double-tap-to-lock behavior Hex's
+-- portal path would otherwise provide: hold F9 = push-to-talk, double-tap
+-- F9 = hands-free recording, press again to stop.
+-- Bound with o.bind directly so press and release coexist (the local exec
+-- helper's hl.unbind would remove the press binding).
+local hexDictate = "/home/zain/.config/hypr/z-scripts/hex-dictate.py"
+o.bind("F9", "Dictate (hold / double-tap to lock)", hexDictate .. " press")
+o.bind("F9", "Dictate (hold / double-tap to lock)", hexDictate .. " release", { release = true })
+
+-- Hex Annotate (screen recording with drawing and narration). Its own
+-- capture.hotkey only works through the GlobalShortcuts portal, which Hyprland
+-- does not grant, so bind it here. F10 toggles: start on press, stop on press.
+o.bind("F10", "Annotate (start / stop recording)", "hex annotate toggle")
 
 bind(
   "switch:on:Lid Switch",

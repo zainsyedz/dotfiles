@@ -1,60 +1,60 @@
-# This is the configuration file for Ghostty.
-#
-# This template file has been automatically created at the following
-# path since Ghostty couldn't find any existing config files on your system:
-#
-#   /home/zain.syed/.config/ghostty/config
-#
-# The template does not set any default options, since Ghostty ships
-# with sensible defaults for all options. Users should only need to set
-# options that they want to change from the default.
-#
-# Run `ghostty +show-config --default --docs` to view a list of
-# all available config options and their default values.
-#
-# Additionally, each config option is also explained in detail
-# on Ghostty's website, at https://ghostty.org/docs/config.
+# Ghostty configuration — migrated from kitty on 2026-11-10.
+# Kitty settings that have no Ghostty equivalent (cursor trail, blink timing,
+# underline position, tabs, remote-control socket) are intentionally dropped.
 
-# Config syntax crash course
-# ==========================
-# # The config file consists of simple key-value pairs,
-# # separated by equals signs.
-# font-family = Iosevka
-# window-padding-x = 2
-#
-# # Spacing around the equals sign does not matter.
-# # All of these are identical:
-# key=value
-# key= value
-# key =value
-# key = value
-#
-# # Any line beginning with a # is a comment. It's not possible to put
-# # a comment after a config option, since it would be interpreted as a
-# # part of the value. For example, this will have a value of "#123abc":
-# background = #123abc
-#
-# # Empty values are used to reset config keys to default.
-# key =
-#
-# # Some config options have unique syntaxes for their value,
-# # which is explained in the docs for that config option.
-# # Just for example:
-# resize-overlay-duration = 4s 200ms
-
+# Font
 font-family = JetBrainsMono Nerd Font
-background-opacity = 0.8
+font-style = Regular
+font-size = 9
+# Ghostty's `font-thicken` is macOS-only, so it does nothing on Linux.
+# `linear` alpha blending thickens light text on dark backgrounds (closest to
+# kitty's rendering here). Alternatives: `native`, or the default `linear-corrected`.
+alpha-blending = linear
+
+# Window
+window-theme = ghostty
+window-decoration = none
+window-padding-x = 14
+window-padding-y = 14
 confirm-close-surface = false
-#async-backend = epoll
+resize-overlay = never
+gtk-toolbar-style = flat
+# Initial grid size, roughly kitty's 950x500 at 9pt. Hyprland tiles windows,
+# so this only matters for floating terminals.
+window-width = 130
+window-height = 33
 
-# Slowdown mouse scrolling
+# Cursor (kitty blinked for 1s then stopped; Ghostty has no timing control)
+cursor-style = block
+cursor-style-blink = false
+
+# Scrollback (kitty: scrollback_lines 2000)
+scrollback-limit-lines = 2000
+
+# Bell (kitty: enable_audio_bell no)
+bell-features = no-audio
+
+# Background opacity. The theme include at the bottom can override this when
+# Omarchy's Glassy windows are on (it writes background-opacity = 0.65).
+background-opacity = 0.85
+
+# Shell integration (Omarchy default)
+shell-integration-features = no-cursor,ssh-env
+
+# Keys
+keybind = shift+insert=paste_from_clipboard
+keybind = control+insert=copy_to_clipboard
+keybind = shift+enter=csi:13;2u
+keybind = alt+shift+enter=csi:13;4u
+keybind = ctrl+backspace=text:\x17
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+
+# Scrolling and Hyprland
 mouse-scroll-multiplier = 0.95
-
-# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
 async-backend = epoll
 
-# Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
-keybind = shift+enter=csi:13;2u
-
-# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
-keybind = alt+shift+enter=csi:13;4u
+# Omarchy theme colors — keep last so Glassy's background-opacity wins when on.
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"

@@ -3,50 +3,48 @@
 # |  \/  | _____   _____  | |_ ___
 # | |\/| |/ _ \ \ / / _ \ | __/ _ \
 # | |  | | (_) \ V /  __/ | || (_) |
-# |_|  |_|\___/ \_/ \___|  \__\___/
+# |_|  |_|\___/ \_/ \___/  \__\___/
 #
+# Move every window on the active workspace to a slot on the focused monitor.
+#
+# Slots are per monitor (1-10): each monitor owns a block of ten workspace ids,
+# recorded in Omarchy's monitor-workspaces state. Passing the slot straight to
+# Hyprland would target another monitor's block, so resolve it here first.
 
-# Function to log messages (useful for debugging)
-log_message() {
-    # echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> ~/moveto_log.txt
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
-}
+set -euo pipefail
 
-dispatch_workspace() {
-    hyprctl dispatch "hl.dsp.focus({ workspace = $1 })"
-}
-
-# Get the target workspace from the argument
-target_workspace=$1
-
-# Check if a target workspace was provided
-if [ -z "$target_workspace" ]; then
-    log_message "Error: No target workspace provided"
-    exit 1
+slot="${1:-}"
+if [ -z "$slot" ]; then
+  echo "Error: No target workspace slot provided" >&2
+  exit 1
 fi
 
-# Get the current active workspace
-current_workspace=$(hyprctl activewindow -j | jq '.workspace.id')
+state_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitor-workspaces"
 
+focused_monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name' | head -n1)
+
+block=""
+if [ -n "$focused_monitor" ] && [ -r "$state_file" ]; then
+  block=$(awk -F '\t' -v m="$focused_monitor" '$2 == m { print $1; exit }' "$state_file")
+fi
+
+if [ -z "$block" ]; then
+  # No block recorded for this monitor yet; treat the slot as a global number.
+  target_workspace="$slot"
+else
+  target_workspace=$(( block * 10 + slot ))
+fi
+
+current_workspace=$(hyprctl activewindow -j | jq -r '.workspace.id // empty')
 if [ -z "$current_workspace" ]; then
-    log_message "Error: Couldn't determine current workspace"
-    exit 1
+  current_workspace=$(hyprctl activeworkspace -j | jq -r '.id // empty')
 fi
 
-log_message "Moving from workspace $current_workspace to $target_workspace"
+if [ -n "$current_workspace" ] && [ "$current_workspace" != "$target_workspace" ]; then
+  window_addresses=$(hyprctl clients -j | jq -r ".[] | select(.workspace.id == ${current_workspace}) | .address")
+  for address in $window_addresses; do
+    hyprctl dispatch "hl.dsp.window.move({ workspace = ${target_workspace}, follow = false, window = \"address:${address}\" })" >/dev/null
+  done
+fi
 
-# Get all window addresses in the current workspace
-window_addresses=$(hyprctl clients -j | jq -r ".[] | select(.workspace.id == $current_workspace) | .address")
-
-# Move each window to the target workspace
-for address in $window_addresses; do
-    log_message "Moving window $address to workspace $target_workspace"
-    hyprctl dispatch "hl.dsp.window.move({ workspace = $target_workspace, follow = false, window = \"address:$address\" })"
-done
-
-log_message "Finished moving windows"
-
-# Switch to the target workspace
-dispatch_workspace "$target_workspace"
-
-log_message "Switched to workspace $target_workspace"
+hyprctl dispatch "hl.dsp.focus({ workspace = $target_workspace })" >/dev/null

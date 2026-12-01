@@ -1,0 +1,10 @@
+# Junk never worth committing (applied to every section on pull)
+*.bak
+*.bak.*
+*.bak-*
+*.bck
+*.log
+*.sock
+*.pyc
+__pycache__/
+session-snapshots/

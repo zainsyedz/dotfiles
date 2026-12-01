@@ -12,6 +12,9 @@ workspace_picker = "prefix+w"
 # focus_pane_right = ["prefix+l", "ctrl+l"]
 split_vertical = ["prefix+v", "prefix+%"]
 split_horizontal = ["prefix+minus", "prefix+\""]
+# Herdr's remote-client image paste would otherwise eat ctrl+v before Neovim
+# (breaks Telescope's <C-v> vertical split); keep it on ctrl+alt+v instead.
+remote_image_paste = "ctrl+alt+v"
 
 [[keys.command]]
 key = "prefix+tab"

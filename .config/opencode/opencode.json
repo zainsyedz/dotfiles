@@ -20,6 +20,19 @@
         "Authorization": "${DIGITALOCEAN_MCP_TOKEN}"
       },
       "enabled": false
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/zain/.local/bin/browse",
+          "mcp"
+        ],
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update",
+          "OPENCODE_BROWSER_AUTOSTART": "0"
+        }
+      }
     }
   },
 }
