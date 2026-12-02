@@ -81,3 +81,6 @@ pane_history = false
 
 [ui.sound]
 enabled = true
+
+[terminal]
+default_shell = "/usr/bin/zsh"
