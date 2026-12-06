@@ -84,3 +84,6 @@ enabled = true
 
 [terminal]
 default_shell = "/usr/bin/zsh"
+
+[update]
+version_check = false
