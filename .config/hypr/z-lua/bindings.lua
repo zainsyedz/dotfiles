@@ -4,7 +4,7 @@ local mainMod = "SUPER"
 local hyprscripts = "~/.config/hypr/z-scripts"
 local terminal = "uwsm app -- $TERMINAL"
 local browser = "omarchy-launch-browser"
-local fileBrowser = "uwsm app -- nautilus"
+local fileBrowser = "omarchy-launch-files"
 
 local function bind(keys, dispatcher, opts)
     hl.bind(keys, dispatcher, opts)

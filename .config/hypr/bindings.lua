@@ -33,7 +33,7 @@ end
 
 exec(mainMod .. " + ALT + RETURN", "Tmux", "uwsm-app -- xdg-terminal-exec --dir=\"$(omarchy-cmd-terminal-cwd)\" tmux new")
 exec(mainMod .. " + B", "Browser", "omarchy-launch-browser")
-exec(mainMod .. " + E", "File manager", "uwsm-app -- nautilus")
+exec(mainMod .. " + E", "File manager", "omarchy-launch-files")
 
 bind(mainMod .. " + Q", "Close window", hl.dsp.window.close())
 exec(mainMod .. " + SHIFT + Q", "Kill active window process", "hyprctl activewindow | grep pid | tr -d 'pid:' | xargs kill")
