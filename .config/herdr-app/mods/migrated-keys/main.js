@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { checking, focused, spaces, panes, hc, run, theme, props, nextCommand, openOverlay, closeOverlay, appHome, setShared, setWindowTitle, notify, settings } from "herdr";
+import { checking, focused, spaces, panes, hc, exec, run, theme, props, nextCommand, openOverlay, closeOverlay, appHome, setShared, setWindowTitle, notify, settings } from "herdr";
 
 const DIRECTIONS = { h: "left", j: "down", k: "up", l: "right" };
 const PREFIX_HELP_DELAY_MS = 2000;
@@ -49,6 +49,8 @@ export default class MigratedKeys extends View {
           await hc(["keys", f.terminal, "ctrl+s"]);
         } else if (command.startsWith("nav-")) {
           const key = command.slice(4);
+          const tA = Date.now();
+          console.log(`navdbg start ${key}`);
           try {
             if (f?.terminal) {
               // Remote terminals are addressed as machine/terminal in herdr-core,
@@ -60,8 +62,14 @@ export default class MigratedKeys extends View {
               if (result.code !== 0) throw new Error(result.stderr);
               const name = JSON.parse(result.stdout).foreground?.name?.toLowerCase() ?? "";
               if (/^g?(view|l?n?vim?x?)(diff)?$/.test(name)) {
-                const sent = await hc(["keys", target, `ctrl+${key}`]);
+                const tB = Date.now();
+              // Spawn hc instead of using the in-process call: the in-process
+              // one waits for the terminal to take the key, and a vim that is
+              // handing off to the app at that moment cannot answer until it
+              // returns (a 2-5s deadlock).
+              const sent = await exec("hc", ["keys", target, `ctrl+${key}`]);
                 if (sent.code !== 0) throw new Error(sent.stderr);
+                console.log(`navdbg ${key} target=${target} get=${tB - tA}ms keys=${Date.now() - tB}ms`);
                 continue;
               }
             }
@@ -69,6 +77,7 @@ export default class MigratedKeys extends View {
             if (focused()?.pane === f?.pane && f?.pane) {
               if (panes().find(p => p.pane === f.pane)?.zoomed) run("pane.zoom", { pane: f.pane });
               run("pane.go", { direction: DIRECTIONS[key] });
+              console.log(`navdbg pane.go ${key} total=${Date.now() - tA}ms`);
             }
           } catch (error) { notify({ title: "Pane navigation failed", body: String(error), level: "error" }); }
         }
