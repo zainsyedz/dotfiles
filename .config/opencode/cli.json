@@ -16,5 +16,8 @@
   "animations": true,
   "plugins": [
     "./herdr-opencode"
-  ]
+  ],
+  "tabs": {
+    "mode": "off"
+  }
 }
