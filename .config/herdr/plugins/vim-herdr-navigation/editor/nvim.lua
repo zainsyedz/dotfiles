@@ -11,6 +11,15 @@
 -- or source it from your config after plugins load:
 --   dofile("/path/to/vim-herdr-navigation/editor/nvim.lua")
 
+local function terminal_matches(listed, current)
+  if not listed or not current or current == "" then
+    return false
+  end
+  -- The app lists remote terminals machine-qualified ("machine/t7") while the
+  -- pane's HC_TERMINAL_ID is the bare id ("t7").
+  return listed == current or listed:sub(-(#current + 1)) == "/" .. current
+end
+
 local function nav(wincmd, dir)
   local prev = vim.api.nvim_get_current_win()
   vim.cmd("wincmd " .. wincmd)
@@ -28,7 +37,7 @@ local function nav(wincmd, dir)
       for _, space in ipairs(tree.spaces or {}) do
         for _, tab in ipairs(space.tabs or {}) do
           for _, pane in ipairs(tab.terminals or {}) do
-            if pane.pane == state.focused_pane and pane.terminal == vim.env.HC_TERMINAL_ID then
+            if pane.pane == state.focused_pane and terminal_matches(pane.terminal, vim.env.HC_TERMINAL_ID) then
               vim.fn.system({ "herdr-app", "do", "pane.go", "--direction", dir })
               return
             end
