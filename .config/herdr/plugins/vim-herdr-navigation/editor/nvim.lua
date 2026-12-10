@@ -22,14 +22,6 @@ local function app_bin()
   return "herdr-app"
 end
 
-local function debug_log(message)
-  local file = io.open("/tmp/herdr-nav.log", "a")
-  if file then
-    file:write(os.date("%H:%M:%S "), message, "\n")
-    file:close()
-  end
-end
-
 local function terminal_matches(listed, current)
   if not listed or not current or current == "" then
     return false
@@ -49,22 +41,16 @@ local function nav(wincmd, dir)
   if vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= "" then
     -- The new app owns focus; don't let an unfocused editor move another pane.
     local bin = app_bin()
-    local t0 = vim.uv.hrtime()
     local status = vim.fn.system({ bin, "status" })
-    local t1 = vim.uv.hrtime()
     local ok, state = pcall(vim.json.decode, status)
     local listing = vim.fn.system({ bin, "ls" })
-    local t2 = vim.uv.hrtime()
     local listed, tree = pcall(vim.json.decode, listing)
-    debug_log(("dir=%s bin=%s status=%.0fms ls=%.0fms"):format(dir, bin, (t1 - t0) / 1e6, (t2 - t1) / 1e6))
     if ok and listed then
       for _, space in ipairs(tree.spaces or {}) do
         for _, tab in ipairs(space.tabs or {}) do
           for _, pane in ipairs(tab.terminals or {}) do
             if pane.pane == state.focused_pane and terminal_matches(pane.terminal, vim.env.HC_TERMINAL_ID) then
-              local t3 = vim.uv.hrtime()
               vim.fn.system({ bin, "do", "pane.go", "--direction", dir })
-              debug_log(("dir=%s pane.go=%.0fms"):format(dir, (vim.uv.hrtime() - t3) / 1e6))
               return
             end
           end
