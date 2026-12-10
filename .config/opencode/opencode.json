@@ -4,6 +4,9 @@
     "contributing.md",
     "guidelines.md"
   ],
+  "experimental": {
+    "subagent_depth": 2
+  },
   "mcp": {
     "context7": {
       "type": "remote",
@@ -21,18 +24,17 @@
       },
       "enabled": false
     },
-    "servers": {
-      "browse": {
-        "type": "local",
-        "command": [
-          "/home/zain/.local/bin/browse",
-          "mcp"
-        ],
-        "environment": {
-          "OPENCODE_BROWSER_RUNTIME": "auto-update",
-          "OPENCODE_BROWSER_AUTOSTART": "0"
-        }
+    "browse": {
+      "type": "local",
+      "command": [
+        "/home/zain/.local/bin/browse",
+        "mcp"
+      ],
+      "environment": {
+        "OPENCODE_BROWSER_RUNTIME": "auto-update",
+        "OPENCODE_BROWSER_PORT": "19988",
+        "OPENCODE_BROWSER_IDLE_SHUTDOWN_MS": "0"
       }
     }
-  },
+  }
 }

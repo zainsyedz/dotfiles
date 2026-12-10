@@ -9,14 +9,11 @@
   },
   "session": {
     "permissions": "autoaccept",
-    "sidebar": "hide",
-    "scrollbar": false
+    "thinking": "hide",
+    "grouping": "none",
+    "sidebar": "auto"
   },
   "animations": true,
-  "tabs": {
-    "indicators": "numbers",
-    "mode": "auto"
-  },
   "plugins": [
     "./herdr-opencode"
   ]
