@@ -1,0 +1,19 @@
+#!/bin/bash
+# Launch the Herdr window, recovering from a windowless leftover process.
+#
+# Closing the window can leave the herdr-app process alive with no window; a
+# plain relaunch then reuses that process and nothing appears. When launching
+# with no arguments, detect that state (process alive, control socket refusing)
+# and replace it. CLI calls with arguments go straight through.
+set -uo pipefail
+
+real="${HERDR_APP_BIN:-$HOME/.local/share/herdr-app/herdr-app}"
+
+if [ $# -eq 0 ] && pgrep -x herdr-app >/dev/null 2>&1; then
+  if ! timeout 2 "$real" status >/dev/null 2>&1; then
+    pkill -x herdr-app 2>/dev/null
+    sleep 0.5
+  fi
+fi
+
+exec "$real" "$@"
