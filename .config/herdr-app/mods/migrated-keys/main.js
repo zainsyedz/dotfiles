@@ -51,11 +51,13 @@ export default class MigratedKeys extends View {
           const key = command.slice(4);
           try {
             if (f?.terminal) {
-              const result = await hc(["get", f.terminal, "--json"]);
+              // Remote terminals are addressed as machine/terminal in herdr-core.
+              const target = space?.machine ? `${space.machine}/${f.terminal}` : f.terminal;
+              const result = await hc(["get", target, "--json"]);
               if (result.code !== 0) throw new Error(result.stderr);
               const name = JSON.parse(result.stdout).foreground?.name?.toLowerCase() ?? "";
               if (/^g?(view|l?n?vim?x?)(diff)?$/.test(name)) {
-                const sent = await hc(["keys", f.terminal, `ctrl+${key}`]);
+                const sent = await hc(["keys", target, `ctrl+${key}`]);
                 if (sent.code !== 0) throw new Error(sent.stderr);
                 continue;
               }
