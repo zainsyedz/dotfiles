@@ -33,4 +33,21 @@ end
 if not exists(toggles .. "/window-opaque.lua") then
   o.window(".*", { opacity = "0.99 0.95" })
   o.transparent_window({ tag = "terminal" })
+
+  -- The z-likes slider controls the whole Herdr window, not each pane.
+  local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+  local file = io.open(config_home .. "/herdr-app/data/z-likes-window-opacity.txt", "r")
+  local opacity = 75
+  if file then
+    opacity = tonumber(file:read("*l")) or opacity
+    file:close()
+  end
+  opacity = math.max(25, math.min(100, opacity))
+  -- Match the four-point focus difference used by the general window rule.
+  local focused = string.format("%.2f override", opacity / 100)
+  local unfocused = string.format("%.2f override", (opacity - 4) / 100)
+  o.window({ class = "^herdr-app$", title = "^Herdr · z-likes$" }, {
+    opacity = focused .. " " .. unfocused .. " " .. focused,
+    no_blur = true,
+  })
 end

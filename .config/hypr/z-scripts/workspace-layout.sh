@@ -34,9 +34,10 @@ sleep 1
 dispatch_exec "gtk-launch Teams.desktop"
 sleep 1
 
-# Workspace 3: Terminal with tmux
+# Workspace 3: Herdr desktop app
 dispatch_workspace 3
-dispatch_exec "kitty -- herdr"
+# dispatch_exec "ghostty -e herdr"
+dispatch_exec "gtk-launch herdr-app"
 sleep 1
 
 # Workspace 6: Grok
