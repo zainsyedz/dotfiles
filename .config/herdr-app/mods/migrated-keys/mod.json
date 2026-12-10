@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "overlay": { "width": 440, "height": 200 },
+  "palette": [
+    { "title": "Window opacity (z-likes)", "command": "migrated-keys.opacity", "words": "transparency background slider", "group": "Layout" }
+  ]
+}

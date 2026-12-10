@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+read -r -p 'Workspace name: ' name || exit 0
+[[ -n "${name//[[:space:]]/}" ]] || exit 0
+herdr-app do space.new --name "$name" --folder "$PWD"
