@@ -1,0 +1,12 @@
+#!/bin/bash
+# Omarchy theme-set hook: keep herdr-app's theme in step with ghostty's.
+set -uo pipefail
+
+generator="$HOME/.config/herdr-app/scripts/omarchy-theme-from-ghostty"
+[ -x "$generator" ] || exit 0
+"$generator" >/dev/null 2>&1 || exit 0
+
+# Apply it to the running window, if one is open.
+if command -v herdr-app >/dev/null 2>&1; then
+  herdr-app do app.theme --name omarchy >/dev/null 2>&1 || true
+fi

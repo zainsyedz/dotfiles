@@ -183,7 +183,7 @@
   "background": "canvas",
   "terminal_padding": [
     14,
-    12
+    14
   ],
   "divider": {
     "width": 1,
@@ -195,5 +195,15 @@
     16
   ],
   "title": "z-likes",
-  "preview": "layouts/z-likes.svg"
+  "preview": "layouts/z-likes.svg",
+  "theme": "omarchy",
+  "window_blur": true,
+  "colors": {
+    "background": "#101315b3",
+    "canvas": "#10131500",
+    "chrome": "#101315cc",
+    "surface": "#101315cc",
+    "popover": "#101315cc",
+    "raised": "#101315cc"
+  }
 }
