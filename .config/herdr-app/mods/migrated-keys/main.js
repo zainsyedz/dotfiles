@@ -51,8 +51,11 @@ export default class MigratedKeys extends View {
           const key = command.slice(4);
           try {
             if (f?.terminal) {
-              // Remote terminals are addressed as machine/terminal in herdr-core.
-              const target = space?.machine ? `${space.machine}/${f.terminal}` : f.terminal;
+              // Remote terminals are addressed as machine/terminal in herdr-core,
+              // and the app may already hand us the qualified form.
+              const target = f.terminal.includes("/")
+                ? f.terminal
+                : space?.machine ? `${space.machine}/${f.terminal}` : f.terminal;
               const result = await hc(["get", target, "--json"]);
               if (result.code !== 0) throw new Error(result.stderr);
               const name = JSON.parse(result.stdout).foreground?.name?.toLowerCase() ?? "";
