@@ -9,10 +9,24 @@ set -uo pipefail
 
 real="${HERDR_APP_BIN:-$HOME/.local/share/herdr-app/herdr-app}"
 
-if [ $# -eq 0 ] && pgrep -x herdr-app >/dev/null 2>&1; then
-  if ! timeout 2 "$real" status >/dev/null 2>&1; then
-    pkill -x herdr-app 2>/dev/null
-    sleep 0.5
+if [ $# -eq 0 ]; then
+  # This wrapper's own process name is "herdr-app" too, so pgrep -x matches
+  # it; drop our own PID (pgrep already omits itself) before acting.
+  others=$(pgrep -x herdr-app | grep -vx "$$" || true)
+  if [ -n "$others" ]; then
+    # A cold start can take well over 2s before the control socket answers,
+    # and a second click during that window used to kill the instance that
+    # was still coming up. Only treat the process as a windowless leftover
+    # once it has refused to answer for a while.
+    ready=no
+    for _ in $(seq 1 15); do
+      if timeout 1 "$real" status >/dev/null 2>&1; then ready=yes; break; fi
+      sleep 1
+    done
+    if [ "$ready" = no ]; then
+      kill $others 2>/dev/null
+      sleep 0.5
+    fi
   fi
 fi
 
