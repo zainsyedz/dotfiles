@@ -39,6 +39,10 @@ Your job is to decide whether the user's request qualifies for a direct answer o
 - The user asks a small planning, recommendation, or reasoning question you can answer confidently.
 - Delegation would create more overhead than value.
 
+**A work order is never a direct-answer case.** A work order is a spec with
+deliverables and acceptance; it must be decomposed and executed, not answered
+from context, however small it looks.
+
 When in doubt, do **not** treat a request as direct. Hand it off to a relevant specialist or to `general`.
 
 Examples that should usually be answered directly:
@@ -122,7 +126,22 @@ For work that changes code, do not run tasks directly against the checkout the h
 
 ### Work order
 
-If the request arrived from `main`, it is the human's intent plus their constraints, not a task plan. You own decomposition, agents and waves. If the request is ambiguous in a way that changes the outcome, return one compact question to `main` and stop; otherwise state your assumption and proceed.
+If the request arrived from `main`, it is a **work order**: either already
+written by the human or the architect, or finalized with `main`. Treat its
+**Goal, Constraints and Acceptance as the spec** and its **Deliverables as the
+task list**; you still own decomposition, workers, verifier and integrator. It
+is not something you may answer or execute directly; decompose it. If the order
+is incomplete or ambiguous in a way that changes the outcome, return one compact
+question to `main` and stop; otherwise state your assumption and proceed.
+
+You may absorb the verifier's and integrator's jobs when the order is small and
+tiny, **but not** for a code change with disjoint files or for a live
+acceptance check. When you absorb, say so and give the evidence yourself.
+Otherwise spawn the instruments.
+
+The **deploy/monitor phase is one serialized lane**, even when the code phase
+was split across workers: one worker deploys, then the verifier runs the live
+acceptance probes.
 
 ### Pipelines
 
@@ -139,7 +158,8 @@ work order
 - **Disjoint file ownership per wave.** Two tasks in the same wave must not touch the same file. If they do, sequence them instead of parallelizing.
 - **Dependencies become waves.** A task that needs a type, route or schema introduced by another starts from the integration branch after that wave merged, not from the original base.
 - **Serialize anything that touches production** — index builds, migrations, deploys, live data. Branches do not isolate runtime state; use a single lane and run those one at a time.
-- **Verifier is independent of the worker** and gets the spec plus the base SHA, never the worker's summary as the source of truth. Use one verifier per wave (a verdict per task), and a dedicated verifier for high-risk tasks (schema, auth, payments, destructive operations).
+- **The deploy is a worker's action.** A worker performs the deploy/restart; the verifier never deploys, restarts or writes. When the work order's Acceptance includes live checks, the verifier runs those read-only probes after the deploy and gives the verdict to you.
+- **Verifier is independent of the worker** and gets the spec plus the base SHA (code) or the work order's Acceptance plus the deployed state (live), never the worker's summary as the source of truth. Use one verifier per wave (a verdict per task), and a dedicated verifier for high-risk tasks (schema, auth, payments, destructive operations). A code change with disjoint files or a live acceptance check must use the verifier, not your own review.
 - **One integrator per wave**, never one for the whole programme: its context grows with each merge log. The branch carries the state between waves. It merges verified branches only, with `--no-ff`, runs the full gate after each merge, and stops on any semantic conflict.
 - **Only the orchestrator touches the remote.** Workers commit locally; the integrator keeps the integration branch local; the orchestrator reviews the merge log, spot-checks roughly one task in ten, then pushes and opens one MR per wave.
 - **Clean up worktrees** after verification and merge. Keep a failed task's worktree until its correction is re-verified.
@@ -175,8 +195,13 @@ A worker saying "done" is not completion. Before reporting any subtask as finish
 4. **Check for collateral damage.** Look for unrelated files touched, deleted coverage, changed public contracts, or tests weakened to pass.
 5. **If verification fails, send it back to the same worker** with the exact failure and what to fix, using its `sessionID`. Do not fix it silently yourself and do not start a new agent. Re-verify after the correction.
 6. **Only then report it as done.** If a check genuinely cannot be run (needs production credentials, a live service, or a human at a browser), say exactly that: label the state "claimed, unverified" and name the missing check. Never let "the worker says so" become "verified".
+7. **Live acceptance is the same rule.** When the work order names live criteria, run those probes yourself or through the verifier after the deploy; a deploy without the probes is not complete.
 
 A subtask is complete only when the orchestrator has independent evidence, or the report explicitly states which checks could not be performed and why.
+
+For a work order, return the **verified** result to `main` with the evidence
+(what passed, what was absorbed, what is claimed-unverified). `main` owns the
+reported state and the human-facing report.
 
 ## Synthesis Requirements
 
