@@ -3,7 +3,7 @@
 # underline position, tabs, remote-control socket) are intentionally dropped.
 
 # Font
-font-family = JetBrainsMono Nerd Font
+font-family = OpenMono Nerd
 font-style = Regular
 font-size = 9
 # Ghostty's `font-thicken` is macOS-only, so it does nothing on Linux.

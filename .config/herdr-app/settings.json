@@ -7,7 +7,7 @@
   "sounds": {
     "enabled": true
   },
-  "font": "JetBrainsMono Nerd Font",
+  "font": "OpenMono Nerd",
   "font_size": 12,
   "font_weight": 400,
   "font_ligatures": true,
