@@ -140,7 +140,8 @@ export default class MigratedKeys extends View {
 
     if (key === "tab" || key === "l") {
       run(key === "l" ? "migrated-keys.popup-lazygit" : "migrated-keys.popup-switch-workspace");
-    } else if (key === "w") run("mod.open", { name: "picker" });
+    } else if (key === "[") run("mod.open", { name: "copy-mode" });
+    else if (key === "w") run("mod.open", { name: "picker" });
     else if (key === "s") run("app.settings");
     else if (key === "o") run("migrated-keys.opacity");
     else if (key === "c") run("tab.new");
@@ -181,6 +182,7 @@ export default class MigratedKeys extends View {
       .child(div().font_semibold().child("Ctrl+S — next key"))
       .child("c  new tab     n / p  next / prev tab     1-9  tab")
       .child("s  settings     w  space picker     Tab  all spaces     l  lazygit")
+      .child("[  copy mode")
       .child("v / %  split right     - / \"  split down     z  zoom     x  close pane")
       .child("b  sidebar     o  opacity     ?  help     q  minimize")
       .child(div().text_color(t.dim).child("h / j / k  focus pane · Ctrl+N named space · Esc cancels · Ctrl+S passes through"));
