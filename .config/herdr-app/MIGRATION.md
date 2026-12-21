@@ -9,6 +9,7 @@ Press Ctrl+S, release, then:
 | Key | Action |
 | --- | --- |
 | w | Native picker, including other machines |
+| [ | Copy mode for the focused terminal (vendored `willfish/herdr-copy-mode`, MIT) |
 | Tab | fzf picker for local and remote spaces, labeled by machine (45% × 50%) |
 | Ctrl+N | Create a named local space in the current folder (20% × 10%) |
 | l | lazygit in the active terminal's folder, on its machine (95% × 95%) |
@@ -48,6 +49,7 @@ The prefix listens immediately. Its help popup only becomes visible if no follow
 - `keys.json`: bindings scoped to `layout:z-likes`.
 - `layouts/z-likes.json`, `layouts/z-likes.svg`: personal layout and preview.
 - `mods/migrated-keys/`: prefix, navigation and popup lifecycle controller. Its layout block is 1 logical pixel tall so commands reach a shown copy.
+- `mods/copy-mode/`: Vim-style copy mode for the focused terminal, opened by Ctrl+S `[`. Move with `h/j/k/l` or arrows, select with `v`/`V`, copy with `y`/Enter, cancel with `q`/Esc, search with `/`; also supports word/paragraph motions and text objects. MIT, vendored from `willfish/herdr-copy-mode` at `3cacfbc`.
 - `scripts/switch-workspace`, `scripts/new-workspace`: new-app replacements, invoked through bash, not the legacy CLI.
 - Backup: `migration-backup-20261031-001708/` contains the original keys, settings and Neovim helper.
 
