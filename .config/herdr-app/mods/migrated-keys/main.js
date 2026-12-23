@@ -128,6 +128,7 @@ export default class MigratedKeys extends View {
     const typed = (e.key_char || "").toLowerCase();
     // Tab arrives as "tab"; keystroke is the exact spelling to match.
     const key = stroke === "tab" || raw === "tab" ? "tab" : (typed || raw);
+    const shift = Boolean(e.modifiers?.shift) || stroke.startsWith("shift-");
 
     if (stroke === "ctrl-s") {
       run("migrated-keys.send-prefix");
@@ -152,6 +153,7 @@ export default class MigratedKeys extends View {
     else if (key === "x") run("pane.close", { pane: context?.pane });
     else if (key === "b") run("layout.toggle", { id: "sidebar" });
     else if (key === "?") run("app.help");
+    else if (key === "q" && shift) run("overlay.close");
     else if (key === "q") run("window.minimize");
     else if (["v", "%"].includes(key)) run("pane.split", { pane: context?.pane, direction: "right" });
     else if (["-", "minus", "\""].includes(key)) run("pane.split", { pane: context?.pane, direction: "down" });
@@ -182,7 +184,7 @@ export default class MigratedKeys extends View {
       .child(div().font_semibold().child("Ctrl+S — next key"))
       .child("c  new tab     n / p  next / prev tab     1-9  tab")
       .child("s  settings     w  space picker     Tab  all spaces     l  lazygit")
-      .child("[  copy mode")
+      .child("[  copy mode     Shift+Q  close popup")
       .child("v / %  split right     - / \"  split down     z  zoom     x  close pane")
       .child("b  sidebar     o  opacity     ?  help     q  minimize")
       .child(div().text_color(t.dim).child("h / j / k  focus pane · Ctrl+N named space · Esc cancels · Ctrl+S passes through"));
