@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+current="$(herdr-app status 2>/dev/null | jq -r '.agent // empty' || true)"
+panes="$(herdr-app ls 2>/dev/null | jq -c '[.spaces[].tabs[].terminals[].terminal]' || echo '[]')"
+
+choice="$(
+  hc ls --json |
+    jq -r --arg current "$current" --argjson panes "$panes" '
+      .terminals[]
+      | select(.state == "live" and .agent != null)
+      | select(.status != null or .parent != null)
+      | select(.agent | IN("zsh", "sh", "bash", "fish") | not)
+      | . as $t
+      | ($t.address | split("/") | if length > 1 then .[0] else "Local" end) as $machine
+      | ($t.name // $t.agent // "agent") as $name
+      | (if $t.parent then " (sub)" else "" end) as $sub
+      | (if $t.status then " [" + $t.status + "]" else "" end) as $status
+      | (if $t.address == $current then " (current)" else "" end) as $cur
+      | ($t.address | split("/") | last) as $id
+      | [
+          $t.address,
+          ($machine + " / " + ($t.where // "hidden") + " · " + $name + $sub + $status + $cur + " · " + $id)
+        ]
+      | @tsv
+    ' |
+    fzf --reverse --prompt='Switch agent: ' --delimiter=$'\t' --with-nth=2
+)" || exit 0
+[[ -n "$choice" ]] || exit 0
+IFS=$'\t' read -r address _label <<< "$choice"
+
+if jq -e --arg address "$address" 'index($address) != null' <<< "$panes" >/dev/null; then
+  exec herdr-app do agent.focus --terminal "$address"
+else
+  exec herdr-app do terminal.peek --terminal "$address"
+fi
