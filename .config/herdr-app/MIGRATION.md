@@ -31,6 +31,8 @@ Press Ctrl+S, release, then:
 
 Ctrl+H/J/K/L navigates panes, forwarding to Vim/Neovim when it is the foreground program. As before, this takes these chords away from shell editing (including clear-screen and kill-line). The existing Neovim helper at `~/.config/herdr/plugins/vim-herdr-navigation/editor/nvim.lua` was extended for the new app, preserving old Herdr and tmux fallback. Restart/source that helper in existing Neovim sessions. The editor handoff is configured on this computer only; remote editors need their own integration.
 
+Ctrl+Shift+Q closes the top dialog or popup overlay (`overlay.close`), including the peek opened by clicking a sub-agent such as `main` under `moitribe`; it leaves terminals and tabs running. Inside a peek, `q` and `Esc` belong to the peeked terminal program. Clicking ✕ in the peek's top bar also closes just the peek; ↗ keep opens it as a pane/tab instead.
+
 The prefix listens immediately. Its help popup only becomes visible if no follow-up key is pressed for two seconds. Only the bindings above are ported; unspecified legacy default prefix bindings are not implicitly imported. All existing new-app shortcuts remain. On other layouts the migrated shortcuts do not intercept typing.
 
 ## Settings
